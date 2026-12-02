@@ -35,7 +35,7 @@ def pull_flusight_predictions(model,date):
     predictions = None
 
     githubs = {'MIGHTE-Nsemble' : ['ausmeyer'] , 'MIGHTE-Base' : ['ausmeyer' ], 'CEPH-Rtrend_fluH' : ['shreeyamhade', 
-           'paulocv'] , 'MOBS-EpyStrain_Flu' : ['nrmogh', 'mu373', 'rlewinter', 'clarabay', 'jessica-davis'] ,
+           'paulocv'] , 'MOBS-EpyStrain_Flu' : ['nrmogh', 'mu373', 'rlewinter', 'clarabay', 'jessica-davis', 'peiwenliu9a'] ,
            'MOBS-GLEAM_RL_FLUH' : ['saraventurini', 'aleurbi', 'clarabay', 'sfiandrino', 'jessica-davis'] ,
            'NU-EMBERS' : ['dimitri-lopez'] , 'NEU_ISI-FluBcast' : ['sfiandrino'] , 'NEU_ISI-AdaptiveEnsemble' : \
            ['sfiandrino'] , 'Gatech-ensemble_prob' : ['jiechenglu', 'LJC-FVNR'] , 'Gatech-ensemble_stat' : ['candicedjorno'],
