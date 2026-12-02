@@ -123,16 +123,41 @@ jobs:
           git push origin "${{ steps.change.outputs.branch }}"
  
       - name: Open pull request
+        id: pr
         if: github.event.inputs.dry_run != 'true' && steps.push.outputs.committed == 'true'
         env:
           GH_TOKEN: ${{ secrets.CLASSIC_PAT }}
         run: |
           cd fork
           FORK_OWNER="${FORK_REPO%%/*}"
-          gh pr create \
+          PR_URL=$(gh pr create \
             --repo "${UPSTREAM_REPO}" \
             --base "${DEFAULT_BRANCH}" \
             --head "${FORK_OWNER}:${{ steps.change.outputs.branch }}" \
             --title "Epistorm ensemble submission $(TZ=America/New_York date +%-m/%-d)" \
-            --body ""
+            --body "")
+          echo "url=${PR_URL}" >> "$GITHUB_OUTPUT"
+
+      - name: Email success notification
+        if: success()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          from: FluSight Bot <${{ secrets.MAIL_USERNAME }}>
+          to: ${{ secrets.MAIL_TO }}
+          subject: "✅ FluSight submission ${{ github.event.inputs.dry_run == 'true' && '(dry run)' || '' }} succeeded"
+          body: |
+            The FluSight submission workflow finished successfully.
+
+            Dry run: ${{ github.event.inputs.dry_run }}
+            Branch: ${{ steps.change.outputs.branch }}
+            New CSV committed: ${{ steps.push.outputs.committed || 'n/a (dry run)' }}
+            Pull request: ${{ steps.pr.outputs.url || 'none opened' }}
+
+            Run details and generated CSV artifact:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
  
