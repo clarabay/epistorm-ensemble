@@ -31,6 +31,11 @@ env:
 on:
   workflow_dispatch:
     inputs:
+      reference_date:
+        description: "Reference date (Saturday, YYYY-MM-DD). Leave blank for current epiweek"
+        type: string
+        required: false
+        default: ""
       dry_run:
         description: "Dry run: generate CSV only (no push or PR)"
         type: boolean
@@ -72,6 +77,7 @@ jobs:
         id: change
         env:
           OUTPUT_DIR: ${{ github.workspace }}/fork/${{ env.MODEL_DIR }}
+          REFERENCE_DATE: ${{ github.event.inputs.reference_date }}
         run: |
           cd fork
           BRANCH="auto-submission-$(date +%Y%m%d-%H%M%S)"
