@@ -19,6 +19,7 @@ from matplotlib.lines import Line2D
 from ensemble import create_ensemble_method1, create_categorical_ensemble_quantile
 from pathlib import Path
 import sys
+from zoneinfo import ZoneInfo
 
 
 def pull_flusight_predictions(model,date):
@@ -334,8 +335,24 @@ models = ['MIGHTE-Nsemble', 'MIGHTE-Base', 'CEPH-Rtrend_fluH', 'MOBS-EpyStrain_F
          'Gatech-ensemble_stat', 'NU-EMBERS', 'MOBS-GLEAM_NCB_FLUH', 'Xi_lab-GLEAM_AI', 'Xi_lab-GLEAM_AI_hybrid', 
          'NU-FLARE', ]
 
-reference_date = str(Week.fromdate(datetime.now()).enddate())
-#reference_date = '2026-03-14'
+def get_reference_date():
+    """Use REFERENCE_DATE (YYYY-MM-DD, a Saturday) if set; otherwise the Saturday ending the current epiweek."""
+    override = os.environ.get('REFERENCE_DATE', '').strip()
+    if not override:
+        # Eastern time, since GitHub runners use UTC
+        return str(Week.fromdate(datetime.now(ZoneInfo('America/New_York'))).enddate())
+
+    try:
+        parsed = datetime.strptime(override, '%Y-%m-%d')
+    except ValueError:
+        sys.exit(f"REFERENCE_DATE must be YYYY-MM-DD, got '{override}'")
+    if parsed.weekday() != 5:
+        sys.exit(f"REFERENCE_DATE must be a Saturday, but {override} is a {parsed:%A}")
+    return parsed.strftime('%Y-%m-%d')
+
+
+reference_date = get_reference_date()
+print(f'Using reference date: {reference_date}')
 
 quantile_ensemble, categorical_ensemble, model_counts = create_epistorm_ensemble(models, reference_date)
 
